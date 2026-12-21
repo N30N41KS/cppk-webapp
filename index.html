@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Транспортный Рапорт</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
@@ -22,7 +22,7 @@
             background-color: var(--bg-color); 
             color: var(--text-color);
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-            margin: 0; padding: 0; box-sizing: border-box; height: 100%; overflow-x: hidden;
+            margin: 0; padding: 0; box-sizing: border-box; height: 100%; overflow-x: clip;
         }
         
         body { padding: 20px 15px; }
@@ -144,13 +144,13 @@
 
     <div class="form-group">
         <label>Где произошел инцидент?</label>
-        <input type="text" id="station-search" placeholder="🔍 Поиск станции или выберите из списка..." autocomplete="off">
+        <input type="text" id="station-search" maxlength="150" placeholder="🔍 Поиск станции или выберите из списка..." autocomplete="off">
         <div id="custom-stations-list" class="custom-dropdown"></div>
     </div>
 
     <div class="form-group">
         <label>Детали проблемы</label>
-        <textarea id="description" rows="4" placeholder="Напр: неисправность турникета..."></textarea>
+        <textarea id="description" rows="4" maxlength="1500" placeholder="Напр: неисправность турникета..."></textarea>
     </div>
 
     <button id="submit-btn">
@@ -164,8 +164,24 @@
     </button>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        const tg = window.Telegram?.WebApp || null;
+        if (tg?.expand) {
+            tg.expand();
+        }
+
+        const hapticImpact = (style) => {
+            tg?.HapticFeedback?.impactOccurred?.(style);
+        };
+        const hapticNotify = (type) => {
+            tg?.HapticFeedback?.notificationOccurred?.(type);
+        };
+        const showAlert = (text) => {
+            if (tg?.showAlert) {
+                tg.showAlert(text);
+            } else {
+                alert(text);
+            }
+        };
 
         const lineColors = {
             "1": "#EF161E", "2": "#2DBE2C", "3": "#0078BF", "4": "#00BFFF", "5": "#8D5B2D",
@@ -220,11 +236,13 @@
         buildStations(); 
 
         const searchInput = document.getElementById('station-search');
+        const descInput = document.getElementById('description');
         const dropdown = document.getElementById('custom-stations-list');
         let selected = "";
+        let isSubmitting = false;
 
         window.switchCategory = function(cat) {
-            if (currentCategory === cat) {
+            if (isSubmitting || currentCategory === cat) {
                 return;
             }
             
@@ -240,7 +258,7 @@
             dropdown.classList.remove('active');
             
             buildStations(); 
-            tg.HapticFeedback.impactOccurred('light');
+            hapticImpact('light');
         };
 
         function render(val) {
@@ -261,23 +279,56 @@
             filtered.forEach(s => {
                 const div = document.createElement('div');
                 div.className = 'dropdown-item';
-                div.innerHTML = `<div class="icon-box"><img src="${s.icon}" onerror="this.src='img/metro.svg'"></div><div class="station-name">${s.name}</div>`;
+
+                const iconBox = document.createElement('div');
+                iconBox.className = 'icon-box';
+                const img = document.createElement('img');
+                img.src = s.icon;
+                img.alt = '';
+                img.onerror = () => {
+                    img.onerror = null;
+                    img.style.visibility = 'hidden';
+                };
+                iconBox.appendChild(img);
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'station-name';
+                nameEl.textContent = s.name;
+
+                div.appendChild(iconBox);
+                div.appendChild(nameEl);
                 div.onclick = () => {
+                    if (isSubmitting) {
+                        return;
+                    }
                     searchInput.value = s.name;
                     selected = s.name;
                     dropdown.classList.remove('active');
                     
                     const newColor = lineColors[s.lineId] || '#005AAB';
                     document.documentElement.style.setProperty('--primary-color', newColor);
-                    tg.HapticFeedback.impactOccurred('light'); 
+                    hapticImpact('light'); 
                 };
                 dropdown.appendChild(div);
             });
             dropdown.classList.add('active');
         }
 
-        searchInput.onfocus = () => render(searchInput.value);
-        searchInput.oninput = (e) => render(e.target.value);
+        searchInput.onfocus = () => {
+            if (!isSubmitting) {
+                render(searchInput.value);
+            }
+        };
+        searchInput.oninput = (e) => {
+            if (isSubmitting) {
+                return;
+            }
+            if (e.target.value !== selected) {
+                selected = "";
+                document.documentElement.style.setProperty('--primary-color', '#005AAB');
+            }
+            render(e.target.value);
+        };
         
         document.onclick = (e) => { 
             if (e.target !== searchInput && !dropdown.contains(e.target)) {
@@ -286,24 +337,44 @@
         };
 
         document.getElementById('submit-btn').onclick = function() {
-            const desc = document.getElementById('description').value.trim();
+            if (isSubmitting) {
+                return;
+            }
+            const desc = descInput.value.trim();
             if (!desc || !selected) { 
-                tg.HapticFeedback.notificationOccurred('error');
-                tg.showAlert("Выберите станцию и опишите проблему"); 
+                hapticNotify('error');
+                showAlert("Выберите станцию из списка и опишите проблему"); 
                 return; 
             }
 
+            const payload = JSON.stringify({
+                station: selected,
+                description: desc,
+                category: currentCategory
+            });
+            const byteLength = new TextEncoder().encode(payload).length;
+            if (byteLength > 4096) {
+                hapticNotify('error');
+                showAlert("Описание слишком длинное. Сократите текст и попробуйте снова.");
+                return;
+            }
+
+            isSubmitting = true;
+            searchInput.disabled = true;
+            descInput.disabled = true;
+            dropdown.classList.remove('active');
+
             const btn = this;
             btn.classList.add('train-depart');
-            tg.HapticFeedback.impactOccurred('heavy');
+            hapticImpact('heavy');
             
             const delays = [400, 350, 300, 250, 200, 150, 120, 100, 80, 60, 50, 50, 50, 50, 50, 50]; 
             let step = 0;
             
             function clackTrain() {
                 if (step < delays.length) {
-                    let impactType = step % 2 === 0 ? 'rigid' : 'medium';
-                    tg.HapticFeedback.impactOccurred(impactType); 
+                    const impactType = step % 2 === 0 ? 'rigid' : 'medium';
+                    hapticImpact(impactType); 
                     setTimeout(clackTrain, delays[step]);
                     step++;
                 }
@@ -312,9 +383,17 @@
             setTimeout(clackTrain, 350);
 
             setTimeout(() => {
-                tg.HapticFeedback.notificationOccurred('success');
-                tg.sendData(JSON.stringify({ station: selected, description: desc, category: currentCategory }));
-                tg.close();
+                hapticNotify('success');
+                if (tg?.sendData) {
+                    tg.sendData(payload);
+                    tg.close?.();
+                } else {
+                    isSubmitting = false;
+                    searchInput.disabled = false;
+                    descInput.disabled = false;
+                    btn.classList.remove('train-depart');
+                    showAlert("Откройте форму внутри Telegram, чтобы отправить рапорт боту.");
+                }
             }, 3800); 
         };
     </script>

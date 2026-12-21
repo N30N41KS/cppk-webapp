@@ -1,18 +1,23 @@
-# CPPK WebApp — Интерфейс оформления обращений
+# CPPK WebApp
 
-Фронтенд-модуль для Telegram-бота техподдержки, реализованный на базе Telegram WebApp API.
+Фронтенд-форма для Telegram-бота [CPPK-BOT](https://github.com/N30N41KS/CPPK-BOT) на базе Telegram WebApp API.
 
-## Функционал
-* Адаптивная форма создания заявки под мобильные и десктопные клиенты Telegram.
-* Валидация введённых данных перед отправкой.
-* Передача сформированного объекта обращения обратно в чат-бот через Telegram WebApp SDK (`Telegram.WebApp.sendData`).
+Размещается на GitHub Pages: `https://n30n41ks.github.io/cppk-webapp/index.html?v=3`.
 
-## Стек технологий
-* HTML5, CSS3
-* Vanilla JavaScript
-* Telegram WebApp API
-* Векторная графика (SVG)
+## Возможности
+- Переключение между категориями МЦД (ЦППК) и Метро/МЦК (Дептранс).
+- Поиск станции с автодополнением и иконками линий.
+- Сброс выбранной станции при ручном редактировании поля, чтобы не ушла старая станция.
+- Блокировка вкладок и полей на время анимации отправки, снимок payload перед запуском таймера.
+- Проверка лимита `Telegram.WebApp.sendData()` (4096 байт) и ограничения `maxlength`.
+- Безопасный fallback для `Telegram.WebApp` / `HapticFeedback` (страница не падает вне Telegram) и для отсутствующих иконок линий.
 
-## Использование
-Размещается на статическом хостинге (например, GitHub Pages) и подключается в основном боте через `InlineKeyboardButton(web_app=WebAppInfo(url=...))` или `MenuButtonWebApp`.
+## Стек
+- HTML5, CSS3, Vanilla JS
+- Telegram WebApp API
+- SVG
 
+## Подключение к боту
+`Telegram.WebApp.sendData()` работает **только** при открытии WebApp через `ReplyKeyboardMarkup` (`KeyboardButton(text="...", web_app=WebAppInfo(url=...))`).
+
+При открытии через `InlineKeyboardButton` или `MenuButtonWebApp` Telegram не отправляет данные в `web_app_data`.
