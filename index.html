@@ -7,134 +7,489 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --primary-color: #005AAB; 
+            --primary-color: #005AAB;
+            --primary-ink: #FFFFFF;
+            --brand-tint: rgba(0, 90, 171, 0.10);
+            --brand-border: rgba(0, 90, 171, 0.28);
             --bg-color: var(--tg-theme-bg-color, #ffffff);
-            --text-color: var(--tg-theme-text-color, #000000);
-            --input-bg: var(--tg-theme-secondary-bg-color, #f0f2f5);
-            --hint-color: var(--tg-theme-hint-color, #8e8e93);
-            --button-text: var(--tg-theme-button-text-color, #ffffff);
-            --shadow: rgba(0,0,0,0.1);
+            --text-color: var(--tg-theme-text-color, #111827);
+            --input-bg: var(--tg-theme-secondary-bg-color, #f1f5f9);
+            --hint-color: var(--tg-theme-hint-color, #64748b);
+            --shadow: rgba(0, 0, 0, 0.10);
         }
 
-        * { transition: border-color 0.3s ease, background-color 0.3s ease; }
+        * {
+            box-sizing: border-box;
+            transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+        }
 
-        html, body { 
-            background-color: var(--bg-color); 
+        html, body {
+            background-color: var(--bg-color);
             color: var(--text-color);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-            margin: 0; padding: 0; box-sizing: border-box; height: 100%; overflow-x: clip;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            overflow-x: clip;
         }
-        
-        body { padding: 20px 15px; }
 
-        h2 { text-align: center; margin-top: 0; margin-bottom: 20px; font-size: 22px; color: var(--text-color); font-weight: 700; }
-        
-        /* ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК */
+        .top-accent {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: var(--primary-color);
+            z-index: 2000;
+        }
+
+        body {
+            padding: 18px 15px 24px;
+        }
+
+        /* Брендированная шапка ветки */
+        .hero {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 14px;
+            border-radius: 16px;
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-border);
+            margin-bottom: 16px;
+        }
+
+        .hero-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--primary-color);
+            color: var(--primary-ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            flex-shrink: 0;
+            overflow: hidden;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .hero-badge img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+        }
+
+        .hero-text {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 750;
+            line-height: 1.2;
+            color: var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hero-sub {
+            margin: 3px 0 0;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--hint-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hero-pill {
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--primary-color);
+            color: var(--primary-ink);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            flex-shrink: 0;
+        }
+
+        /* Переключатель МЦД / Метро */
         .tabs {
-            display: flex; position: relative; background: var(--input-bg);
-            border-radius: 12px; margin-bottom: 20px; padding: 4px;
+            display: flex;
+            position: relative;
+            background: var(--input-bg);
+            border-radius: 12px;
+            margin-bottom: 14px;
+            padding: 4px;
         }
+
         .tab {
-            flex: 1; text-align: center; padding: 10px; font-weight: 600; font-size: 14px;
-            color: var(--hint-color); cursor: pointer; z-index: 2; transition: color 0.3s;
+            flex: 1;
+            text-align: center;
+            padding: 10px 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--hint-color);
+            cursor: pointer;
+            z-index: 2;
+            user-select: none;
         }
-        .tab.active { color: var(--text-color); }
+
+        .tab.active {
+            color: var(--text-color);
+        }
+
         .tab-slider {
-            position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
-            background: var(--bg-color); border-radius: 8px; z-index: 1;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            background: var(--bg-color);
+            border-radius: 8px;
+            z-index: 1;
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 2px 8px var(--shadow);
         }
-        .tabs.metro-active .tab-slider { transform: translateX(100%); }
 
-        .form-group { position: relative; margin-bottom: 18px; }
-        label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--hint-color); font-size: 14px; margin-left: 4px; }
-
-        input, textarea { 
-            width: 100%; box-sizing: border-box; padding: 14px; 
-            border: 2px solid transparent; border-radius: 12px; 
-            background-color: var(--input-bg); color: var(--text-color); font-size: 16px; outline: none; 
+        .tabs.metro-active .tab-slider {
+            transform: translateX(100%);
         }
 
-        input::placeholder, textarea::placeholder { color: var(--hint-color); }
-        input:focus, textarea:focus { border-color: var(--primary-color); }
-
-        button { 
-            position: relative; width: 100%; height: 54px; 
-            background-color: var(--primary-color); color: var(--button-text); 
-            border: none; border-radius: 12px; font-size: 17px; font-weight: 600; 
-            cursor: pointer; margin-top: 10px; overflow: visible; 
+        .tabs.disabled {
+            opacity: 0.65;
+            pointer-events: none;
         }
 
-        button:active:not(.train-depart) { transform: scale(0.98); }
+        /* Лента фирменных веток */
+        .line-strip-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            color: var(--hint-color);
+            margin: 0 2px 8px;
+        }
+
+        .line-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 2px 2px 10px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .line-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .line-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1.5px solid transparent;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .line-chip img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+
+        .line-chip.active {
+            background: var(--chip-color, var(--primary-color));
+            color: var(--chip-ink, var(--primary-ink));
+            border-color: var(--chip-color, var(--primary-color));
+            box-shadow: 0 3px 10px var(--shadow);
+        }
+
+        .line-chip.active img {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 50%;
+            padding: 1px;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: var(--hint-color);
+            font-size: 13px;
+            margin-left: 3px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 108px;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--hint-color);
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary-color);
+            background-color: var(--bg-color);
+            box-shadow: 0 0 0 3px var(--brand-tint);
+        }
+
+        .selected-station-tag {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: var(--brand-tint);
+            border: 1px solid var(--brand-border);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .selected-station-tag.visible {
+            display: inline-flex;
+        }
+
+        .selected-station-tag img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+
+        .char-counter {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--hint-color);
+        }
+
+        #submit-btn {
+            position: relative;
+            width: 100%;
+            height: 54px;
+            background-color: var(--primary-color);
+            color: var(--primary-ink);
+            border: none;
+            border-radius: 14px;
+            font-size: 16.5px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            overflow: visible;
+            box-shadow: 0 6px 16px var(--brand-border);
+        }
+
+        #submit-btn:active:not(.train-depart) {
+            transform: scale(0.98);
+        }
 
         .train-depart {
             animation: btnFade 0.1s forwards, trainDrive 3.5s 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
-            background-color: transparent !important; box-shadow: none !important; pointer-events: none;
+            background-color: transparent !important;
+            box-shadow: none !important;
+            pointer-events: none;
         }
-        
-        @keyframes btnFade { to { background-color: transparent; } }
+
+        @keyframes btnFade {
+            to { background-color: transparent; }
+        }
 
         .train-depart .btn-text { display: none; }
         .train-depart .train-wrapper { display: flex; }
 
         .train-wrapper {
-            display: none; position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%); height: 26px; gap: 4px; align-items: center;
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            height: 26px;
+            gap: 4px;
+            align-items: center;
         }
 
         .train-car {
-            background-color: #4b5563; width: 40px; height: 100%;
-            position: relative; border-radius: 3px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            background-color: #4b5563;
+            width: 40px;
+            height: 100%;
+            position: relative;
+            border-radius: 3px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
         }
 
         .train-car::after {
-            content: ''; position: absolute; top: 6px; left: 4px; right: 4px; height: 8px;
-            background-color: var(--primary-color); border-radius: 2px; opacity: 0.9;
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 4px;
+            right: 4px;
+            height: 8px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+            opacity: 0.95;
         }
 
         .train-car::before {
-            content: ''; position: absolute; top: 5px; bottom: 2px; left: 50%; width: 4px;
-            transform: translateX(-50%); background-color: #1f2937; border-radius: 1px; z-index: 2;
+            content: '';
+            position: absolute;
+            top: 5px;
+            bottom: 2px;
+            left: 50%;
+            width: 4px;
+            transform: translateX(-50%);
+            background-color: #1f2937;
+            border-radius: 1px;
+            z-index: 2;
         }
 
-        .train-car.head { border-radius: 3px 14px 14px 3px; width: 50px; }
+        .train-car.head {
+            border-radius: 3px 14px 14px 3px;
+            width: 50px;
+        }
+
         .train-car.head .headlight {
-            position: absolute; right: 2px; bottom: 4px; width: 6px; height: 6px;
-            background-color: #FFD702; border-radius: 50%; box-shadow: 4px 0 10px #FFD702;
+            position: absolute;
+            right: 2px;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            background-color: #FFD702;
+            border-radius: 50%;
+            box-shadow: 4px 0 10px #FFD702;
         }
 
-        .train-car.tail { border-radius: 14px 3px 3px 14px; width: 50px; }
+        .train-car.tail {
+            border-radius: 14px 3px 3px 14px;
+            width: 50px;
+        }
+
         .train-car.tail .taillight {
-            position: absolute; left: 2px; bottom: 4px; width: 6px; height: 6px;
-            background-color: #EF161E; border-radius: 50%;
+            position: absolute;
+            left: 2px;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            background-color: #EF161E;
+            border-radius: 50%;
         }
 
         @keyframes trainDrive {
             0% { transform: translate(-50%, -50%); }
-            10% { transform: translate(-55%, -50%); } 
-            100% { transform: translate(200vw, -50%); } 
+            10% { transform: translate(-55%, -50%); }
+            100% { transform: translate(200vw, -50%); }
         }
 
-        /* Выпадающий список */
-        .custom-dropdown { 
-            position: absolute; top: calc(100% + 5px); left: 0; right: 0; 
-            background-color: var(--bg-color); border: 1px solid var(--input-bg);
-            border-radius: 12px; max-height: 250px; overflow-y: auto; z-index: 1000; display: none; 
-            box-shadow: 0 8px 20px var(--shadow); 
+        .custom-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background-color: var(--bg-color);
+            border: 1.5px solid var(--brand-border);
+            border-radius: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 24px var(--shadow);
         }
-        .custom-dropdown.active { display: block; }
-        .dropdown-item { padding: 12px 14px; display: flex; align-items: center; cursor: pointer; border-bottom: 1px solid var(--input-bg); }
-        .dropdown-item:last-child { border-bottom: none; }
-        .dropdown-item:hover { background-color: var(--input-bg); }
-        .icon-box { width: 24px; height: 24px; margin-right: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-        .icon-box img { width: 100%; height: 100%; object-fit: contain; }
-        .station-name { font-size: 15px; font-weight: 500; color: var(--text-color); }
+
+        .custom-dropdown.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 11px 13px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid var(--input-bg);
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--brand-tint);
+        }
+
+        .icon-box {
+            width: 24px;
+            height: 24px;
+            margin-right: 11px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .station-name {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .station-meta {
+            margin-left: auto;
+            font-size: 11.5px;
+            color: var(--hint-color);
+            padding-left: 8px;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
+    <div class="top-accent"></div>
 
-    <h2>🚨 Служба мониторинга</h2>
+    <div class="hero" id="hero-card">
+        <div class="hero-badge" id="hero-badge">🚨</div>
+        <div class="hero-text">
+            <h1 class="hero-title" id="hero-title">Служба мониторинга</h1>
+            <p class="hero-sub" id="hero-sub">ЦППК · Московские центральные диаметры</p>
+        </div>
+        <div class="hero-pill" id="hero-pill">МЦД</div>
+    </div>
 
     <div class="tabs" id="tabs-container">
         <div class="tab-slider"></div>
@@ -142,19 +497,32 @@
         <div class="tab" id="tab-metro" onclick="switchCategory('metro')">🚇 Метро (Дептранс)</div>
     </div>
 
+    <div class="line-strip-label">
+        <span>Фильтр и тема ветки</span>
+        <span id="station-count"></span>
+    </div>
+    <div class="line-strip" id="line-strip"></div>
+
     <div class="form-group">
-        <label>Где произошел инцидент?</label>
+        <label for="station-search"><span>Где произошел инцидент?</span></label>
         <input type="text" id="station-search" maxlength="150" placeholder="🔍 Поиск станции или выберите из списка..." autocomplete="off">
+        <div class="selected-station-tag" id="selected-tag">
+            <img id="selected-tag-icon" alt="">
+            <span id="selected-tag-text"></span>
+        </div>
         <div id="custom-stations-list" class="custom-dropdown"></div>
     </div>
 
     <div class="form-group">
-        <label>Детали проблемы</label>
+        <label for="description">
+            <span>Детали проблемы</span>
+            <span class="char-counter" id="char-counter">0 / 1500</span>
+        </label>
         <textarea id="description" rows="4" maxlength="1500" placeholder="Напр: неисправность турникета..."></textarea>
     </div>
 
     <button id="submit-btn">
-        <span class="btn-text">Отправить диспетчеру</span>
+        <span class="btn-text" id="submit-btn-text">Отправить диспетчеру</span>
         <div class="train-wrapper">
             <div class="train-car tail"><div class="taillight"></div></div>
             <div class="train-car passenger"></div>
@@ -169,12 +537,8 @@
             tg.expand();
         }
 
-        const hapticImpact = (style) => {
-            tg?.HapticFeedback?.impactOccurred?.(style);
-        };
-        const hapticNotify = (type) => {
-            tg?.HapticFeedback?.notificationOccurred?.(type);
-        };
+        const hapticImpact = (style) => tg?.HapticFeedback?.impactOccurred?.(style);
+        const hapticNotify = (type) => tg?.HapticFeedback?.notificationOccurred?.(type);
         const showAlert = (text) => {
             if (tg?.showAlert) {
                 tg.showAlert(text);
@@ -183,12 +547,49 @@
             }
         };
 
-        const lineColors = {
-            "1": "#EF161E", "2": "#2DBE2C", "3": "#0078BF", "4": "#00BFFF", "5": "#8D5B2D",
-            "6": "#ED9121", "7": "#800080", "8": "#FFD702", "8А": "#FFD702", "9": "#999999",
-            "10": "#99CC00", "11": "#82C0C0", "12": "#A1B3D4", "14": "#F6323E",
-            "15": "#DE64A1", "16": "#03795F", "17": "#27303F",
-            "D1": "#F6A600", "D2": "#E74280", "D3": "#E95B0C", "D4": "#40B286"
+        const categoryThemes = {
+            mcd: {
+                color: "#005AAB",
+                ink: "#FFFFFF",
+                title: "Служба мониторинга",
+                sub: "ЦППК · Московские центральные диаметры",
+                pill: "МЦД",
+                emoji: "🚆",
+                button: "Отправить в ЦППК"
+            },
+            metro: {
+                color: "#DA291C",
+                ink: "#FFFFFF",
+                title: "Служба мониторинга",
+                sub: "Дептранс · Метро и МЦК",
+                pill: "МЕТРО",
+                emoji: "🚇",
+                button: "Отправить в Дептранс"
+            }
+        };
+
+        const lineMeta = {
+            "1": { name: "Сокольническая", color: "#EF161E", ink: "#FFFFFF" },
+            "2": { name: "Замоскворецкая", color: "#2DBE2C", ink: "#FFFFFF" },
+            "3": { name: "Арбатско-Покровская", color: "#0078BF", ink: "#FFFFFF" },
+            "4": { name: "Филёвская", color: "#00BFFF", ink: "#0B1B2B" },
+            "5": { name: "Кольцевая", color: "#8D5B2D", ink: "#FFFFFF" },
+            "6": { name: "Калужско-Рижская", color: "#ED9121", ink: "#111827" },
+            "7": { name: "Таганско-Краснопресненская", color: "#800080", ink: "#FFFFFF" },
+            "8": { name: "Калининская", color: "#FFD702", ink: "#111827" },
+            "8А": { name: "Солнцевская", color: "#FFD702", ink: "#111827" },
+            "9": { name: "Серпуховско-Тимирязевская", color: "#999999", ink: "#111827" },
+            "10": { name: "Люблинско-Дмитровская", color: "#99CC00", ink: "#111827" },
+            "11": { name: "Большая кольцевая", color: "#82C0C0", ink: "#0F1F1F" },
+            "12": { name: "Бутовская", color: "#A1B3D4", ink: "#0F1A2B" },
+            "14": { name: "МЦК", color: "#F6323E", ink: "#FFFFFF" },
+            "15": { name: "Некрасовская", color: "#DE64A1", ink: "#111827" },
+            "16": { name: "Троицкая", color: "#03795F", ink: "#FFFFFF" },
+            "17": { name: "Рублёво-Архангельская", color: "#27303F", ink: "#FFFFFF" },
+            "D1": { name: "Белорусско-Савёловский", color: "#F6A600", ink: "#111827" },
+            "D2": { name: "Курско-Рижский", color: "#E74280", ink: "#FFFFFF" },
+            "D3": { name: "Ленинградско-Казанский", color: "#E95B0C", ink: "#FFFFFF" },
+            "D4": { name: "Калужско-Нижегородский", color: "#40B286", ink: "#0B1F17" }
         };
 
         const lineIcons = {
@@ -219,136 +620,279 @@
             "D4": ["Апрелевка", "Победа", "Крёкшино", "Санино", "Кокошкино", "Толстопальцево", "Лесной Городок", "Внуково", "Мичуринец", "Переделкино", "Солнечная", "Мещёрская", "Очаково", "Аминьевская", "Матвеевское", "Минская", "Поклонная", "Москва-Сити", "Кутузовская", "Беговая", "Белорусская", "Савёловская", "Марьина Роща", "Рижская", "Площадь Трёх Вокзалов", "Курская", "Серп и Молот", "Нижегородская", "Чухлинка", "Кусково", "Новогиреево", "Реутов", "Никольское", "Салтыковская", "Кучино", "Ольгино", "Железнодорожная"]
         };
 
-        let currentCategory = 'mcd'; 
+        const hexToRgba = (hex, alpha) => {
+            const clean = hex.replace("#", "");
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        };
+
+        const getLineIcon = (lineId) => lineIcons[lineId] || `img/${lineId}.svg`;
+
+        const heroBadge = document.getElementById("hero-badge");
+        const heroTitle = document.getElementById("hero-title");
+        const heroSub = document.getElementById("hero-sub");
+        const heroPill = document.getElementById("hero-pill");
+        const lineStrip = document.getElementById("line-strip");
+        const stationCount = document.getElementById("station-count");
+        const searchInput = document.getElementById("station-search");
+        const descInput = document.getElementById("description");
+        const charCounter = document.getElementById("char-counter");
+        const selectedTag = document.getElementById("selected-tag");
+        const selectedTagIcon = document.getElementById("selected-tag-icon");
+        const selectedTagText = document.getElementById("selected-tag-text");
+        const dropdown = document.getElementById("custom-stations-list");
+        const tabsContainer = document.getElementById("tabs-container");
+        const submitBtnText = document.getElementById("submit-btn-text");
+
+        let currentCategory = "mcd";
+        let activeLine = null;
+        let selected = "";
+        let selectedLine = null;
+        let isSubmitting = false;
         const stations = [];
-        
-        function buildStations() {
-            stations.length = 0; 
-            for (const [line, list] of Object.entries(data)) {
-                const isMCD = line.startsWith('D');
-                if ((currentCategory === 'mcd' && isMCD) || (currentCategory === 'metro' && !isMCD)) {
-                    list.forEach(name => {
-                        stations.push({
-                            name: `${name} (${isMCD ? '' : 'Линия '}${line})`,
-                            icon: lineIcons[line] || `img/${line}.svg`,
-                            lineId: line
-                        });
-                    });
-                }
+
+        function applyBrandTheme(lineId) {
+            const root = document.documentElement;
+            const catTheme = categoryThemes[currentCategory];
+            if (lineId && lineMeta[lineId]) {
+                const meta = lineMeta[lineId];
+                const isMCD = lineId.startsWith("D");
+                root.style.setProperty("--primary-color", meta.color);
+                root.style.setProperty("--primary-ink", meta.ink);
+                root.style.setProperty("--brand-tint", hexToRgba(meta.color, 0.13));
+                root.style.setProperty("--brand-border", hexToRgba(meta.color, 0.36));
+
+                heroBadge.innerHTML = "";
+                const img = document.createElement("img");
+                img.src = getLineIcon(lineId);
+                img.alt = lineId;
+                img.onerror = () => {
+                    img.onerror = null;
+                    heroBadge.textContent = lineId;
+                };
+                heroBadge.appendChild(img);
+                heroBadge.style.background = "#FFFFFF";
+                heroTitle.textContent = meta.name;
+                heroSub.textContent = isMCD ? `${lineId} · ЦППК · МЦД` : `Линия ${lineId} · Дептранс`;
+                heroPill.textContent = lineId;
+                submitBtnText.textContent = isMCD ? `Отправить (${lineId})` : `Отправить (Лин. ${lineId})`;
+            } else {
+                root.style.setProperty("--primary-color", catTheme.color);
+                root.style.setProperty("--primary-ink", catTheme.ink);
+                root.style.setProperty("--brand-tint", hexToRgba(catTheme.color, 0.10));
+                root.style.setProperty("--brand-border", hexToRgba(catTheme.color, 0.28));
+
+                heroBadge.textContent = catTheme.emoji;
+                heroBadge.style.background = catTheme.color;
+                heroTitle.textContent = catTheme.title;
+                heroSub.textContent = catTheme.sub;
+                heroPill.textContent = catTheme.pill;
+                submitBtnText.textContent = catTheme.button;
             }
         }
-        buildStations(); 
 
-        const searchInput = document.getElementById('station-search');
-        const descInput = document.getElementById('description');
-        const dropdown = document.getElementById('custom-stations-list');
-        let selected = "";
-        let isSubmitting = false;
+        function getCategoryLines() {
+            return Object.keys(data).filter((line) => {
+                const isMCD = line.startsWith("D");
+                return (currentCategory === "mcd" && isMCD) || (currentCategory === "metro" && !isMCD);
+            });
+        }
+
+        function buildStations() {
+            stations.length = 0;
+            for (const line of getCategoryLines()) {
+                if (activeLine && line !== activeLine) continue;
+                const isMCD = line.startsWith("D");
+                data[line].forEach((name) => {
+                    stations.push({
+                        rawName: name,
+                        name: `${name} (${isMCD ? "" : "Линия "}${line})`,
+                        icon: getLineIcon(line),
+                        lineId: line
+                    });
+                });
+            }
+            stationCount.textContent = `${stations.length} ст.`;
+        }
+
+        function renderLineStrip() {
+            lineStrip.innerHTML = "";
+            const allChip = document.createElement("button");
+            allChip.type = "button";
+            allChip.className = "line-chip" + (activeLine === null ? " active" : "");
+            allChip.textContent = "Все";
+            allChip.onclick = () => {
+                if (isSubmitting) return;
+                activeLine = null;
+                buildStations();
+                renderLineStrip();
+                applyBrandTheme(selectedLine);
+                if (document.activeElement === searchInput) render(searchInput.value);
+                hapticImpact("light");
+            };
+            lineStrip.appendChild(allChip);
+
+            for (const line of getCategoryLines()) {
+                const meta = lineMeta[line];
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "line-chip" + (activeLine === line ? " active" : "");
+                chip.style.setProperty("--chip-color", meta.color);
+                chip.style.setProperty("--chip-ink", meta.ink);
+
+                const img = document.createElement("img");
+                img.src = getLineIcon(line);
+                img.alt = "";
+                img.onerror = () => {
+                    img.onerror = null;
+                    img.style.display = "none";
+                };
+                chip.appendChild(img);
+
+                const span = document.createElement("span");
+                span.textContent = line;
+                chip.appendChild(span);
+
+                chip.onclick = () => {
+                    if (isSubmitting) return;
+                    activeLine = line;
+                    if (selectedLine && selectedLine !== line) {
+                        clearSelectedStation();
+                    }
+                    buildStations();
+                    renderLineStrip();
+                    applyBrandTheme(line);
+                    render(searchInput.value);
+                    hapticImpact("light");
+                };
+                lineStrip.appendChild(chip);
+            }
+        }
+
+        function clearSelectedStation() {
+            selected = "";
+            selectedLine = null;
+            selectedTag.classList.remove("visible");
+        }
+
+        function selectStation(station) {
+            searchInput.value = station.name;
+            selected = station.name;
+            selectedLine = station.lineId;
+            dropdown.classList.remove("active");
+
+            selectedTagIcon.src = station.icon;
+            selectedTagIcon.style.visibility = "visible";
+            selectedTagIcon.onerror = () => {
+                selectedTagIcon.onerror = null;
+                selectedTagIcon.style.visibility = "hidden";
+            };
+            selectedTagText.textContent = `${station.rawName} · ${lineMeta[station.lineId]?.name || station.lineId}`;
+            selectedTag.classList.add("visible");
+
+            applyBrandTheme(station.lineId);
+            hapticImpact("light");
+        }
 
         window.switchCategory = function(cat) {
             if (isSubmitting || currentCategory === cat) {
                 return;
             }
-            
             currentCategory = cat;
-            
-            document.getElementById('tabs-container').classList.toggle('metro-active', cat === 'metro');
-            document.getElementById('tab-mcd').classList.toggle('active', cat === 'mcd');
-            document.getElementById('tab-metro').classList.toggle('active', cat === 'metro');
-            
-            searchInput.value = '';
-            selected = '';
-            document.documentElement.style.setProperty('--primary-color', '#005AAB');
-            dropdown.classList.remove('active');
-            
-            buildStations(); 
-            hapticImpact('light');
+            activeLine = null;
+            tabsContainer.classList.toggle("metro-active", cat === "metro");
+            document.getElementById("tab-mcd").classList.toggle("active", cat === "mcd");
+            document.getElementById("tab-metro").classList.toggle("active", cat === "metro");
+
+            searchInput.value = "";
+            clearSelectedStation();
+            dropdown.classList.remove("active");
+
+            buildStations();
+            renderLineStrip();
+            applyBrandTheme(null);
+            hapticImpact("light");
         };
 
         function render(val) {
             dropdown.innerHTML = "";
+            const query = val.trim().toLowerCase();
             let filtered = stations;
-            
-            if (val.trim() !== "") {
-                filtered = stations.filter(s => s.name.toLowerCase().includes(val.toLowerCase()));
+            if (query !== "") {
+                filtered = stations.filter((s) => s.name.toLowerCase().includes(query));
             }
-            
-            filtered = filtered.slice(0, 40);
-
-            if (filtered.length === 0) { 
-                dropdown.classList.remove('active'); 
-                return; 
+            filtered = filtered.slice(0, 45);
+            if (filtered.length === 0) {
+                dropdown.classList.remove("active");
+                return;
             }
 
-            filtered.forEach(s => {
-                const div = document.createElement('div');
-                div.className = 'dropdown-item';
+            filtered.forEach((s) => {
+                const div = document.createElement("div");
+                div.className = "dropdown-item";
 
-                const iconBox = document.createElement('div');
-                iconBox.className = 'icon-box';
-                const img = document.createElement('img');
+                const iconBox = document.createElement("div");
+                iconBox.className = "icon-box";
+                const img = document.createElement("img");
                 img.src = s.icon;
-                img.alt = '';
+                img.alt = "";
                 img.onerror = () => {
                     img.onerror = null;
-                    img.style.visibility = 'hidden';
+                    img.style.visibility = "hidden";
                 };
                 iconBox.appendChild(img);
 
-                const nameEl = document.createElement('div');
-                nameEl.className = 'station-name';
-                nameEl.textContent = s.name;
+                const nameEl = document.createElement("div");
+                nameEl.className = "station-name";
+                nameEl.textContent = s.rawName;
+
+                const metaEl = document.createElement("div");
+                metaEl.className = "station-meta";
+                metaEl.textContent = s.lineId;
 
                 div.appendChild(iconBox);
                 div.appendChild(nameEl);
+                div.appendChild(metaEl);
                 div.onclick = () => {
-                    if (isSubmitting) {
-                        return;
-                    }
-                    searchInput.value = s.name;
-                    selected = s.name;
-                    dropdown.classList.remove('active');
-                    
-                    const newColor = lineColors[s.lineId] || '#005AAB';
-                    document.documentElement.style.setProperty('--primary-color', newColor);
-                    hapticImpact('light'); 
+                    if (isSubmitting) return;
+                    selectStation(s);
                 };
                 dropdown.appendChild(div);
             });
-            dropdown.classList.add('active');
+            dropdown.classList.add("active");
         }
 
         searchInput.onfocus = () => {
-            if (!isSubmitting) {
-                render(searchInput.value);
-            }
+            if (!isSubmitting) render(searchInput.value);
         };
         searchInput.oninput = (e) => {
-            if (isSubmitting) {
-                return;
-            }
+            if (isSubmitting) return;
             if (e.target.value !== selected) {
-                selected = "";
-                document.documentElement.style.setProperty('--primary-color', '#005AAB');
+                clearSelectedStation();
+                applyBrandTheme(activeLine);
             }
             render(e.target.value);
         };
-        
-        document.onclick = (e) => { 
-            if (e.target !== searchInput && !dropdown.contains(e.target)) {
-                dropdown.classList.remove('active'); 
+
+        descInput.oninput = () => {
+            charCounter.textContent = `${descInput.value.length} / 1500`;
+        };
+
+        document.onclick = (e) => {
+            if (e.target !== searchInput && !dropdown.contains(e.target) && !lineStrip.contains(e.target)) {
+                dropdown.classList.remove("active");
             }
         };
 
-        document.getElementById('submit-btn').onclick = function() {
-            if (isSubmitting) {
-                return;
-            }
+        document.getElementById("submit-btn").onclick = function() {
+            if (isSubmitting) return;
             const desc = descInput.value.trim();
-            if (!desc || !selected) { 
-                hapticNotify('error');
-                showAlert("Выберите станцию из списка и опишите проблему"); 
-                return; 
+            if (!desc || !selected) {
+                hapticNotify("error");
+                showAlert("Выберите станцию из списка и опишите проблему");
+                return;
             }
 
             const payload = JSON.stringify({
@@ -356,9 +900,8 @@
                 description: desc,
                 category: currentCategory
             });
-            const byteLength = new TextEncoder().encode(payload).length;
-            if (byteLength > 4096) {
-                hapticNotify('error');
+            if (new TextEncoder().encode(payload).length > 4096) {
+                hapticNotify("error");
                 showAlert("Описание слишком длинное. Сократите текст и попробуйте снова.");
                 return;
             }
@@ -366,28 +909,26 @@
             isSubmitting = true;
             searchInput.disabled = true;
             descInput.disabled = true;
-            dropdown.classList.remove('active');
+            tabsContainer.classList.add("disabled");
+            dropdown.classList.remove("active");
 
             const btn = this;
-            btn.classList.add('train-depart');
-            hapticImpact('heavy');
-            
-            const delays = [400, 350, 300, 250, 200, 150, 120, 100, 80, 60, 50, 50, 50, 50, 50, 50]; 
+            btn.classList.add("train-depart");
+            hapticImpact("heavy");
+
+            const delays = [400, 350, 300, 250, 200, 150, 120, 100, 80, 60, 50, 50, 50, 50, 50, 50];
             let step = 0;
-            
             function clackTrain() {
                 if (step < delays.length) {
-                    const impactType = step % 2 === 0 ? 'rigid' : 'medium';
-                    hapticImpact(impactType); 
+                    hapticImpact(step % 2 === 0 ? "rigid" : "medium");
                     setTimeout(clackTrain, delays[step]);
                     step++;
                 }
             }
-            
             setTimeout(clackTrain, 350);
 
             setTimeout(() => {
-                hapticNotify('success');
+                hapticNotify("success");
                 if (tg?.sendData) {
                     tg.sendData(payload);
                     tg.close?.();
@@ -395,11 +936,16 @@
                     isSubmitting = false;
                     searchInput.disabled = false;
                     descInput.disabled = false;
-                    btn.classList.remove('train-depart');
+                    tabsContainer.classList.remove("disabled");
+                    btn.classList.remove("train-depart");
                     showAlert("Откройте форму внутри Telegram, чтобы отправить рапорт боту.");
                 }
-            }, 3800); 
+            }, 3800);
         };
+
+        buildStations();
+        renderLineStrip();
+        applyBrandTheme(null);
     </script>
 </body>
 </html>
